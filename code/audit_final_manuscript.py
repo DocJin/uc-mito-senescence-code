@@ -64,6 +64,7 @@ def main() -> None:
     require("ME2 sigmoid cis-MR", "OR 0.84, 95% CI 0.67-1.05")
     require("ME2 cross-dataset cis-MR", "OR 0.78, 0.61-1.01")
     require("MTHFD2 cis-MR", "OR 0.85, 0.62-1.16")
+    require("Cis-MR table numbering", "Table 2")
     require("ME2 credible-set size", "contained 53 variants")
     require("Credible-set binomial P", "9.64x10^-7")
     require("Virtual knockout MTHFD2", "MTHFD2 affected 28 non-self genes")
@@ -86,6 +87,13 @@ def main() -> None:
             "No unresolved pending markers",
             not re.search(r"\[PENDING\]|GITHUB_REPOSITORY_URL_PLACEHOLDER", text),
             "pending markers absent",
+        )
+    )
+    checks.append(
+        (
+            "No orphan table numbering",
+            "Table 5" not in text,
+            "Table 5 absent",
         )
     )
 
