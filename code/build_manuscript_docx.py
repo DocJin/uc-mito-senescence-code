@@ -204,8 +204,8 @@ def configure_page(document: Document) -> None:
 
     document.core_properties.title = (
         "Multi-cohort Transcriptomic and Single-cell Characterization of "
-        "Mitochondrial Senescence-Related Candidate Genes and Immune Cell "
-        "Remodeling in Ulcerative Colitis"
+        "Mitochondrial Senescence-Related Candidate Genes and Immune-Cell "
+        "Context in Ulcerative Colitis"
     )
     document.core_properties.subject = (
         "Complete-data multi-cohort transcriptomic and single-cell analysis"
@@ -216,6 +216,11 @@ def configure_page(document: Document) -> None:
     document.core_properties.comments = (
         "Generated from outputs/13_manuscript_full_draft_v2.md"
     )
+
+    settings = document.settings._element
+    update_fields = OxmlElement("w:updateFields")
+    update_fields.set(qn("w:val"), "true")
+    settings.append(update_fields)
 
 
 def add_title_page(document: Document, title: str) -> None:
