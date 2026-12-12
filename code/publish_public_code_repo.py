@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import base64
 import json
 import os
@@ -15,7 +16,6 @@ from pathlib import Path
 
 OWNER = "DocJin"
 REPOSITORY = "uc-mito-senescence-code"
-ROOT = Path("github_code_public")
 API = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
 
 
@@ -63,8 +63,28 @@ def request(
 
 
 def main() -> None:
+    global OWNER, REPOSITORY, API
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, default=Path("github_code_public"))
+    parser.add_argument("--owner", default=OWNER)
+    parser.add_argument("--repo", default=REPOSITORY)
+    parser.add_argument(
+        "--message",
+        default="Initial public code-only repository",
+    )
+    args = parser.parse_args()
+    OWNER = args.owner
+    REPOSITORY = args.repo
+    ROOT = args.root
+    API = f"https://api.github.com/repos/{OWNER}/{REPOSITORY}"
+
+    current_commit = None
+    current_tree = None
     try:
-        request("GET", "/git/ref/heads/main")
+        reference = request("GET", "/git/ref/heads/main")
+        current_commit = reference["object"]["sha"]
+        commit_object = request("GET", f"/git/commits/{current_commit}")
+        current_tree = commit_object["tree"]["sha"]
     except RuntimeError:
         request(
             "PUT",
@@ -100,22 +120,28 @@ def main() -> None:
         )
         print(f"[{index:02d}/{len(files)}] {relative}")
 
-    tree = request("POST", "/git/trees", {"tree": tree_entries})
+    tree_payload = {"tree": tree_entries}
+    if current_tree is not None:
+        tree_payload["base_tree"] = current_tree
+    tree = request("POST", "/git/trees", tree_payload)
+    commit_payload = {
+        "message": args.message,
+        "tree": tree["sha"],
+    }
+    if current_commit is not None:
+        commit_payload["parents"] = [current_commit]
     commit = request(
         "POST",
         "/git/commits",
-        {
-            "message": "Initial public code-only repository",
-            "tree": tree["sha"],
-        },
+        commit_payload,
     )
-    try:
+    if current_commit is None:
         request(
             "POST",
             "/git/refs",
             {"ref": "refs/heads/main", "sha": commit["sha"]},
         )
-    except RuntimeError:
+    else:
         request(
             "PATCH",
             "/git/refs/heads/main",
