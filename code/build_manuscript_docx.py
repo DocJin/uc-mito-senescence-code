@@ -17,7 +17,7 @@ from docx.shared import Cm, Inches, Pt, RGBColor
 
 
 ROOT = Path(__file__).resolve().parents[2]
-MARKDOWN = ROOT / "outputs" / "13_manuscript_full_draft_v2.md"
+MARKDOWN = ROOT / "outputs" / "13_manuscript_full_draft_v3.md"
 OUTPUT = ROOT / "outputs" / "manuscript" / "UC_mitochondrial_senescence_manuscript.docx"
 REPOSITORY_URL = "https://github.com/DocJin/uc-mito-senescence-code"
 
@@ -39,6 +39,11 @@ FIGURE_FILES = {
     15: "Figure15_GSE193677_region_sensitivity.png",
     16: "Figure16_meta_influence.png",
     17: "Figure17_GSE193677_mixed_models.png",
+}
+STRENGTHENING_FIGURE_FILES = {
+    18: "Figure18_virtual_knockout.png",
+    19: "Figure19_L1000CDS2_drug_reversal.png",
+    20: "Figure20_targeted_molecular_docking.png",
 }
 
 
@@ -214,7 +219,7 @@ def configure_page(document: Document) -> None:
         "ulcerative colitis; MTHFD2; ME2; senescence; mitochondria; single-cell"
     )
     document.core_properties.comments = (
-        "Generated from outputs/13_manuscript_full_draft_v2.md"
+        "Generated from outputs/13_manuscript_full_draft_v3.md"
     )
 
     settings = document.settings._element
@@ -392,8 +397,17 @@ def extract_legends(markdown_text: str) -> dict[int, str]:
 def add_figures(document: Document, legends: dict[int, str]) -> None:
     document.add_page_break()
     document.add_heading("Figures", level=1)
-    for number in range(1, 18):
-        path = ROOT / "outputs" / "figures" / FIGURE_FILES[number]
+    for number in range(1, 21):
+        if number <= 17:
+            path = ROOT / "outputs" / "figures" / FIGURE_FILES[number]
+        else:
+            path = (
+                ROOT
+                / "outputs"
+                / "strengthening"
+                / "figures"
+                / STRENGTHENING_FIGURE_FILES[number]
+            )
         if not path.exists():
             raise FileNotFoundError(path)
         paragraph = document.add_paragraph()
@@ -403,7 +417,7 @@ def add_figures(document: Document, legends: dict[int, str]) -> None:
         caption = document.add_paragraph(style="Manuscript Caption")
         caption.add_run(f"Figure {number}. ").bold = True
         caption.add_run(legends.get(number, ""))
-        if number != 17:
+        if number != 20:
             document.add_page_break()
 
 
