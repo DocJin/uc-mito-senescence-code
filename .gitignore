@@ -1,0 +1,13 @@
+data/
+outputs/
+manuscript/
+figures/
+results/
+work/Rlib/
+*.tmp
+*.part
+*.parts
+*.downloading
+__pycache__/
+.DS_Store
+Thumbs.db
